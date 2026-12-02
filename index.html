@@ -511,10 +511,10 @@
   id="btsSong"
   width="100%"
   height="100"
-  src="https://www.youtube.com/embed/JdSn9n8pXGw?autoplay=0&loop=1&playlist=JdSn9n8pXGw&enablejsapi=1"
+  src="https://www.youtube.com/embed/JdSn9n8pXGw?autoplay=0&loop=1&playlist=JdSn9n8pXGw"
   title="BTS - Epilogue: Young Forever"
   frameborder="0"
-  allow="autoplay; encrypted-media; gyroscope; picture-in-picture"
+  allow="autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
   allowfullscreen>
 </iframe>
   </div>
@@ -1378,26 +1378,29 @@
 
   function changeScreen(direction) {
    function startSong() {
-  const player = document.getElementById("screen" + currentScreen)
-  .classList.add("active");
-
-// Iniciar la canción al entrar en la pantalla 2
-if (currentScreen === 2) {
   const player = document.getElementById("btsSong");
 
-  if (player) {
-    player.contentWindow.postMessage(
-      JSON.stringify({
-        event: "command",
-        func: "playVideo",
-        args: []
-      }),
-      "*"
-    );
-  }
-}
+  if (!player || player.dataset.started === "true") return;
 
-updateNavigation();
+  player.dataset.started = "true";
+
+  player.src = "https://www.youtube.com/embed/JdSn9n8pXGw?autoplay=1&loop=1&playlist=JdSn9n8pXGw";
+}
+    const nextScreen = currentScreen + direction;
+
+    if (nextScreen < 1 || nextScreen > totalScreens) {
+      return;
+    }
+
+    document.getElementById("screen" + currentScreen)
+      .classList.remove("active");
+
+    currentScreen = nextScreen;
+
+    document.getElementById("screen" + currentScreen)
+      .classList.add("active");
+
+    updateNavigation();
 
     window.scrollTo({
       top: 0,
