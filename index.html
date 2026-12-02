@@ -1,0 +1,1416 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Una sorpresa para vos</title>
+
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: Georgia, serif;
+    background: #21172e;
+    color: white;
+    min-height: 100vh;
+  }
+
+  .screen {
+    display: none;
+    min-height: 100vh;
+    padding: 45px 20px 110px;
+    text-align: center;
+    max-width: 850px;
+    margin: auto;
+  }
+
+  .screen.active {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    animation: appear .5s ease;
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 11px;
+    color: #d6b8ed;
+    margin-bottom: 22px;
+  }
+
+  h1 {
+    font-size: clamp(32px, 7vw, 52px);
+    font-weight: normal;
+    margin-bottom: 22px;
+  }
+
+  h2 {
+    font-size: clamp(25px, 5vw, 35px);
+    font-weight: normal;
+    margin-bottom: 20px;
+  }
+
+  p {
+    line-height: 1.8;
+    color: #e4dbea;
+    max-width: 580px;
+    margin-bottom: 20px;
+  }
+
+  .placeholder {
+    width: 100%;
+    max-width: 480px;
+    min-height: 180px;
+    border: 1px dashed #aa8bc1;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 25px;
+    margin: 20px 0;
+    color: #d8c1e9;
+    background: rgba(255,255,255,.035);
+  }
+
+  .placeholder span {
+    font-size: 42px;
+  }
+
+  /* Galería de la pantalla BTS */
+  .bts-gallery {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    margin: 12px 0 24px;
+  }
+
+  .bts-photo {
+    width: 100%;
+    display: block;
+    height: auto;
+    max-height: 620px;
+    object-fit: contain;
+    border-radius: 16px;
+    border: 1px solid rgba(214,184,237,.45);
+    box-shadow: 0 10px 30px rgba(0,0,0,.28);
+  }
+
+  .bts-caption {
+    color: #d9c8e8;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 9px 4px 0;
+  }
+
+  /* Recuerdos */
+  .memory {
+    width: 100%;
+    max-width: 580px;
+    border: 1px solid #765b8b;
+    border-radius: 14px;
+    padding: 22px;
+    margin: 12px 0;
+    background: rgba(255,255,255,.04);
+    text-align: left;
+  }
+
+  .memory h3 {
+    margin-bottom: 10px;
+    font-weight: normal;
+    color: #e5c9fa;
+  }
+
+  .memory p {
+    margin-bottom: 0;
+  }
+
+  /* Imágenes de los recuerdos */
+  .memory-photo {
+    width: 100%;
+    max-width: 500px;
+    height: auto;
+    display: block;
+    margin: 18px auto;
+    border-radius: 14px;
+    border: 1px solid rgba(214,184,237,.35);
+    box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  }
+
+  .memory-caption {
+    color: #d9c8e8;
+    font-size: 13px;
+    line-height: 1.6;
+    text-align: center;
+    margin: 8px 0 16px;
+  }
+
+  .memory-date {
+    color: #c6a9df;
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .navigation {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 16px 20px;
+    background: rgba(25,16,37,.96);
+    border-top: 1px solid #554166;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    z-index: 10;
+  }
+
+  .nav-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  button {
+    padding: 12px 23px;
+    border: 1px solid #c5a0df;
+    border-radius: 30px;
+    background: #70528a;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    transition: .2s;
+  }
+
+  button:hover {
+    background: #9976b4;
+    transform: translateY(-2px);
+  }
+
+  button:disabled {
+    opacity: .3;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .progress {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #665575;
+  }
+
+  .dot.active {
+    background: #e2c1ff;
+    transform: scale(1.35);
+  }
+
+  .progress-label {
+    font-size: 11px;
+    color: #c6b4d4;
+  }
+
+  .letter {
+    display: none;
+    max-width: 550px;
+    width: 100%;
+    background: #f1e5f5;
+    color: #352541;
+    border-radius: 14px;
+    padding: 30px;
+    line-height: 1.9;
+    margin-top: 20px;
+    text-align: left;
+  }
+
+  .letter p {
+    color: #493652;
+  }
+
+  .letter.open {
+    display: block;
+    animation: appear .5s ease;
+  }
+
+  @media (max-width: 480px) {
+    .screen {
+      padding-top: 35px;
+    }
+
+    .memory {
+      padding: 17px;
+    }
+
+    .bts-gallery {
+      gap: 18px;
+    }
+
+    .bts-photo {
+      border-radius: 12px;
+    }
+
+    .memory-photo {
+      border-radius: 12px;
+    }
+  }
+
+  .music-player {
+    width: 100%;
+    max-width: 480px;
+    padding: 16px;
+    margin: 10px 0 25px;
+    border: 1px solid #765b8b;
+    border-radius: 16px;
+    background: rgba(255,255,255,.05);
+  }
+
+  .music-player p {
+    font-size: 14px;
+    margin-bottom: 12px;
+    color: #e5c9fa;
+  }
+
+  .music-player iframe {
+    display: block;
+    width: 100%;
+    height: 80px;
+    border: 0;
+    border-radius: 10px;
+  }
+</style>
+</head>
+
+<body>
+
+
+<!-- PANTALLA 1: BIENVENIDA -->
+<section class="screen active" id="screen1">
+
+  <style>
+    .welcome-gift {
+      position: relative;
+      width: 220px;
+      height: 210px;
+      margin: 25px auto;
+    }
+
+    .gift-box {
+      position: absolute;
+      width: 130px;
+      height: 85px;
+      left: 45px;
+      bottom: 25px;
+      background: linear-gradient(135deg, #ed9bb8, #c96d98);
+      border-radius: 7px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      animation: giftGlow 2s infinite alternate;
+    }
+
+    .gift-ribbon {
+      position: absolute;
+      width: 19px;
+      height: 100%;
+      left: 55px;
+      background: #ffe5a8;
+    }
+
+    .gift-lid {
+      position: absolute;
+      width: 144px;
+      height: 25px;
+      left: 38px;
+      bottom: 108px;
+      background: #f3b1c9;
+      border-radius: 6px;
+      z-index: 3;
+      transform-origin: 15% 100%;
+      animation: giftOpen 1.2s ease-in-out 1s forwards;
+    }
+
+    .gift-bow {
+      position: absolute;
+      left: 50%;
+      top: -20px;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 23px;
+    }
+
+    .gift-bow::before,
+    .gift-bow::after {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 18px;
+      border: 6px solid #ffe5a8;
+      border-radius: 50% 50% 0 50%;
+    }
+
+    .gift-bow::before {
+      left: 0;
+      transform: rotate(25deg);
+    }
+
+    .gift-bow::after {
+      right: 0;
+      transform: scaleX(-1) rotate(25deg);
+    }
+
+    .gift-heart {
+      position: absolute;
+      left: 50%;
+      bottom: 105px;
+      transform: translateX(-50%);
+      font-size: 38px;
+      opacity: 0;
+      animation: heartRise 2.5s ease-out 1.5s infinite;
+      z-index: 2;
+    }
+
+    .gift-sparkle {
+      position: absolute;
+      color: #ffe5a8;
+      font-size: 22px;
+      opacity: 0;
+      animation: sparkle 2s ease-in-out infinite;
+    }
+
+    .gift-sparkle.one {
+      top: 35px;
+      left: 20px;
+      animation-delay: 1s;
+    }
+
+    .gift-sparkle.two {
+      top: 55px;
+      right: 15px;
+      animation-delay: 1.5s;
+    }
+
+    .gift-sparkle.three {
+      top: 5px;
+      left: 105px;
+      animation-delay: 2s;
+    }
+
+    @keyframes giftOpen {
+      to {
+        transform: rotate(-22deg) translate(-12px, -12px);
+      }
+    }
+
+    @keyframes heartRise {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.6);
+      }
+      25% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -95px) scale(1.2);
+      }
+    }
+
+    @keyframes sparkle {
+      0%, 100% {
+        opacity: 0;
+        transform: scale(0.5) rotate(0deg);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.2) rotate(25deg);
+      }
+    }
+
+    @keyframes giftGlow {
+      from {
+        box-shadow: 0 8px 18px rgba(201,109,152,0.15);
+      }
+      to {
+        box-shadow: 0 8px 30px rgba(255,180,210,0.4);
+      }
+    }
+  </style>
+
+  <div class="eyebrow">Un día especial</div>
+
+  <h1>Tengo una sorpresa para vos ♡</h1>
+
+  <p>
+    Hoy quería regalarte algo diferente.
+    Algo preparado con mucho cariño,
+    pensando especialmente en vos.
+  </p>
+
+  <div class="welcome-gift">
+    <span class="gift-sparkle one">✦</span>
+    <span class="gift-sparkle two">✧</span>
+    <span class="gift-sparkle three">✦</span>
+
+    <div class="gift-heart">❤️</div>
+
+    <div class="gift-box">
+      <div class="gift-ribbon"></div>
+    </div>
+
+    <div class="gift-lid">
+      <div class="gift-bow"></div>
+    </div>
+  </div>
+
+  <p>Espero que disfrutes este pequeño regalo.</p>
+
+</section>
+
+
+<!-- PANTALLA 2: BTS -->
+<section class="screen" id="screen2">
+  <div class="eyebrow">Un poquito de tu mundo</div>
+  <h2>Hay cosas que te hacen brillar 💜</h2>
+  <p>
+    Quería dedicar un pequeño espacio a algo
+    que sé que te hace muy feliz y fue muy importante en tu vida.
+  </p>
+
+  <div class="music-player">
+    <p>♫ Una canción que significa mucho para vos</p>
+
+    <iframe
+      width="100%"
+      height="100"
+      src="https://www.youtube.com/embed/JdSn9n8pXGw?autoplay=1&loop=1&playlist=JdSn9n8pXGw"
+      title="BTS - Epilogue: Young Forever"
+      frameborder="0"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen>
+    </iframe>
+  </div>
+
+  <div class="bts-gallery">
+    <figure>
+      <img
+        class="bts-photo"
+        src="imagenes/concierto-real.png"
+        alt="Ella de espaldas, con los brazos levantados frente al escenario en el concierto de BTS"
+      >
+      <figcaption class="bts-caption">
+        Me alegra mucho que hayas podido cumplir uno de tus sueños. Si, fue en esta vida 💜
+        Como te conté en la llamada siguiente, me la pasaba pensando en como estabas, si comiste, si había mucha fila y demás. 
+        Algo que no voy a olvidar tampoco, es que luego de esa maravillosa experiencia, te acordaras de mí y me escribieras, en serio, ese gesto es algo que voy a recordar siempre. 💜
+      </figcaption>
+    </figure>
+
+    <figure>
+      <img
+        class="bts-photo"
+        src="imagenes/rm-fanart.png"
+        alt="Ilustración imaginaria de ella junto a RM en un concierto de BTS"
+      >
+      <figcaption class="bts-caption">
+        Se que RM te encanta, pero tu favorito soy yo :v 💜
+      </figcaption>
+    </figure>
+  </div>
+
+  <p>
+    Me gusta mucho que esta canción sea una de tus favoritas, porque habla de como se debe ver
+    la vida, creo que en esos aspectos tenemos miradas muy similares.
+    Me siento muy afortunado de que el destino nos haya cruzado y nos haya hecho vivir todo lo que vivimos.
+    Y eso que aún falta muuuucho. 💜
+  </p>
+</section>
+
+<!-- PANTALLA 3: NUESTRA PRIMERA SALIDA -->
+<section class="screen" id="screen3">
+  <div class="eyebrow">Un recuerdo muy especial</div>
+  <h2>Nuestra primera salida ❄️</h2>
+
+  <p class="memory-date">21 de febrero de 2026 · Caballito</p>
+
+  <!-- PRIMER MOMENTO: EL ENCUENTRO -->
+  <div class="memory">
+    <h3>♡ Finalmente llegó ese día</h3>
+    <p>
+      Aún recuerdo ese día tan hermoso como si fuera ayer. Es ese mismo sentimiento que tengo 
+      cuando nos estamos por ver en cada salida. Solo que esa vez me sentía muy nervioso porque
+      era la primera vez. 💜
+      Se me vienen recuerdos de todas las cosas que pensaba mientras iba caminando desde el trabajo
+      hasta esa esquina, donde nos vimos por primera vez. 💜
+      Ni siquiera en mis mejores sueños me imaginaba algo tan hermoso como vos. 💜
+    </p>
+  </div>
+
+  <!-- SEGUNDO MOMENTO: MARGAL -->
+  <div class="memory">
+    <h3>⛸️ Una aventura sobre hielo</h3>
+
+    <img
+      class="memory-photo"
+      src="imagenes/pistadehielo.png"
+      alt="Ilustración de los dos patinando juntos en la pista de hielo de Margal"
+    >
+
+    <p>
+      Fue muy gracioso y divertido JAJA.
+      Si no me equivoco te caiste una vez y yo ninguna jajaja.
+      También recuerdo que le diste un golpe con la mano a una chica que estaba dando vueltas
+      te acuerdas? JAJA. Me gustó demasiado la salida, ya desde ahí mismo me sentí muy cómodo
+      con vos. 💜
+      Tenemos que repetirlo en algún momento. 💜
+    </p>
+  </div>
+
+  <!-- TERCER MOMENTO: LA PLAZA -->
+  <div class="memory">
+    <h3>🌿 Un ratito más juntos</h3>
+
+    <img
+      class="memory-photo"
+      src="imagenes/angel.jpg"
+      alt="La plaza donde nos sentamos después de patinar"
+    >
+
+    <p>
+      Te acuerdas de esto? Este era el lugar donde nos sentamos en aquella plaza, donde nos 
+      invitaron a ir a una iglesia :v
+      Aquí fue donde me contaste un poco más sobre vos, sobre tu viaje a Bolivia, tus colores de pelo.
+      Recuerdo que el que mas te gustaba era uno cobrizo jaja.
+      También es especial porque fue el lugar donde nos dimos nuestro primer beso. 💜
+    </p>
+  </div>
+</section>
+
+
+<!-- PANTALLA 4: EL 1 DE AGOSTO -->
+<section class="screen" id="screen4">
+  <div class="eyebrow">Nuestra historia</div>
+  <h2>Un día que siempre voy a recordar ♡</h2>
+
+  <p class="memory-date">1 de agosto de 2026</p>
+
+  <!-- PRIMER MOMENTO: EL CINE -->
+  <div class="memory">
+    <h3>🕷️ Una salida al cine</h3>
+
+    <img
+      class="memory-photo"
+      src="imagenes/cine.png"
+      alt="Ilustración de nuestra salida al cine"
+    >
+
+    <p>
+      Llegamos a este día tan especial. 💜
+      La realidad es que cada vez que nos vemos es especial para mí. 💜
+      Pero esta vez tuvo un plus. Primero fuimos al cine, espero que no recuerdes lo que pasó
+      luego de entrar a la sala JAJA.
+      La película estuvo muy bien. Pero no puedo negar que pensar tan solo en que estábamos 
+      pasando un momento tan lindo hacía que mi cerebro siga pensando en vos aún cuando estabas al lado mío
+      es por eso que por momentos te veía a vos en lugar de la película :3 💜.
+    
+    </p>
+  </div>
+
+  <!-- SEGUNDO MOMENTO: LA PLAZA -->
+  <div class="memory">
+    <h3>♡ Una pregunta muy especial</h3>
+
+    <img
+      class="memory-photo"
+      src="imagenes/plaza.png"
+      alt="Ilustración del momento en que le pregunté si quería ser mi novia"
+    >
+
+    <p>
+      Este momento fue el más especial de todos, me resulta complicado explicarlo.
+      Sentia muchos nervios aún incluso sabiendo tu respuesta jaja. Tal vez es porque como te dije
+      en ese momento, yo lo veía como algo simbólico, algo que marca, algo especial. Aún así 
+      cada momento, cada sensación, cada cosa que me dijiste, me encantó y me encantó hacerlo.💜
+      Te amo. 💜
+    </p>
+  </div>
+</section>
+
+
+
+<!-- PANTALLA 5: DEDICATORIA -->
+<section class="screen" id="screen5">
+
+  <style>
+    .letter5-container {
+      width: 100%;
+      max-width: 460px;
+      margin: 25px auto;
+      text-align: center;
+    }
+
+    .letter5-subtitle {
+      opacity: 0.8;
+      margin-bottom: 25px;
+    }
+
+    .envelope5 {
+      position: relative;
+      width: 230px;
+      height: 155px;
+      margin: 55px auto 25px;
+      perspective: 900px;
+    }
+
+    .envelope5-back {
+      position: absolute;
+      inset: 0;
+      background: #b98965;
+      border-radius: 5px;
+      z-index: 1;
+    }
+
+    .envelope5-paper {
+      position: absolute;
+      width: 88%;
+      height: 90%;
+      left: 6%;
+      top: 5%;
+      background: #fff8e9;
+      border-radius: 4px;
+      z-index: 2;
+      transition: transform 1s ease;
+    }
+
+    .envelope5-front {
+      position: absolute;
+      inset: 0;
+      background: #d5ad87;
+      clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+      z-index: 4;
+      border-radius: 5px;
+    }
+
+    .envelope5-flap {
+      position: absolute;
+      inset: 0;
+      background: #e4c09b;
+      clip-path: polygon(0 0, 100% 0, 50% 65%);
+      transform-origin: top center;
+      transition: transform 0.8s ease;
+      z-index: 5;
+    }
+
+    .envelope5-heart {
+      position: absolute;
+      z-index: 6;
+      top: 65px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 30px;
+      transition: opacity 0.4s ease;
+    }
+
+    .envelope5.is-open .envelope5-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope5.is-open .envelope5-paper {
+      transform: translateY(-100px);
+      transition-delay: 0.5s;
+    }
+
+    .envelope5.is-open .envelope5-heart {
+      opacity: 0;
+    }
+
+    .letter5-button {
+      border: none;
+      border-radius: 30px;
+      padding: 13px 27px;
+      background: #b98965;
+      color: white;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .letter5-button:active {
+      transform: scale(0.96);
+    }
+
+    .letter5-button:hover {
+      background: #9f7050;
+    }
+
+    .letter5-content {
+      display: none;
+      margin: 35px auto 10px;
+      padding: 28px 23px;
+      background: #fff8e9;
+      color: #554337;
+      border-radius: 9px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.16);
+      text-align: left;
+      line-height: 1.8;
+      animation: letter5Appear 1.2s ease forwards;
+    }
+
+    .letter5-content.visible {
+      display: block;
+    }
+
+    .letter5-content h3 {
+      text-align: center;
+      color: #936b4d;
+      margin-top: 0;
+      margin-bottom: 24px;
+    }
+
+    .letter5-content p {
+      opacity: 0;
+      animation: letter5Text 1s ease forwards;
+      margin-bottom: 18px;
+    }
+
+    .letter5-content p:nth-of-type(1) { animation-delay: 0.4s; }
+    .letter5-content p:nth-of-type(2) { animation-delay: 1.2s; }
+    .letter5-content p:nth-of-type(3) { animation-delay: 2s; }
+    .letter5-content p:nth-of-type(4) { animation-delay: 2.8s; }
+    .letter5-content p:nth-of-type(5) { animation-delay: 3.6s; }
+    .letter5-content p:nth-of-type(6) { animation-delay: 4.4s; }
+    .letter5-content p:nth-of-type(7) { animation-delay: 5.2s; }
+    .letter5-content p:nth-of-type(8) { animation-delay: 6s; }
+    .letter5-content p:nth-of-type(9) { animation-delay: 6.8s; }
+
+    .letter5-signature {
+      text-align: right;
+      font-size: 19px;
+      color: #a46f70;
+      font-weight: bold;
+    }
+
+    @keyframes letter5Appear {
+      from {
+        opacity: 0;
+        transform: translateY(25px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes letter5Text {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 400px) {
+      .letter5-content {
+        padding: 23px 17px;
+      }
+    }
+    /* Mejor contraste para todo el texto de la carta */
+#letter5Content,
+#letter5Content p,
+#letter5Content h3 {
+  color: #493326;
+}
+
+/* El cierre conserva su color rojizo */
+#letter5Content .letter5-signature {
+  color: #b83245;
+}
+  </style>
+
+  <div class="eyebrow">Unas palabras para vos</div>
+  <h2>Algo que quiero decirte ♡</h2>
+
+  <div class="letter5-container">
+
+    <p class="letter5-subtitle">
+      Hay cosas que merecen ser dichas...
+    </p>
+
+    <!-- SOBRE -->
+    <div class="envelope5" id="envelope5">
+      <div class="envelope5-back"></div>
+      <div class="envelope5-paper"></div>
+      <div class="envelope5-front"></div>
+      <div class="envelope5-flap"></div>
+      <div class="envelope5-heart">❤</div>
+    </div>
+
+    <button
+      type="button"
+      class="letter5-button"
+      id="letter5Button"
+      onclick="openLetter5()">
+      Abrir mi carta ♡
+    </button>
+
+    <!-- CARTA ABIERTA -->
+    <div class="letter5-content" id="letter5Content">
+
+      <h3>Para vos, con mucho cariño ♡</h3>
+
+      <p>¡Feliz cumpleaños! ❤️ 24 ❤️</p>
+
+      <p>
+        Te amo mucho. Sabés que sos una persona muy especial
+        para mí, no solo por lo emocional, sino también por
+        todo lo que transmitís.
+      </p>
+
+      <p>
+        Sos un ser increíble. Una vez más, le agradezco
+        al destino por haberte cruzado en mi camino.
+      </p>
+
+      <p>
+        Me hiciste aprender muchas cosas, en varios sentidos,
+        no solamente en lo sentimental, y eso es algo muy
+        valioso para mí.
+      </p>
+
+      <p>
+        Hay tantas cosas que podría escribirte, pero siento
+        que no terminaría nunca más, jaja.
+      </p>
+
+      <p>
+        Me encanta cada cosa de vos, y eso incluye tanto
+        tus aspectos positivos como los negativos.
+        Y lo sabés. ❤️
+      </p>
+
+      <p>
+        Te admiro mucho. A pesar de todo, siempre salís
+        adelante con lo que sea, y eso habla muchísimo de vos.
+      </p>
+
+      <p>
+        Tu familia está muy orgullosa de vos.
+        Nunca te olvides de eso.
+      </p>
+
+      <p>
+        Te mando un abrazo y mis mejores deseos para todo lo que te propongas este nuevo año de vida.
+      </p>
+
+      <p class="letter5-signature">
+        Te amo. ❤️
+      </p>
+
+    </div>
+  </div>
+
+  <script>
+    function openLetter5() {
+      const envelope = document.getElementById("envelope5");
+      const button = document.getElementById("letter5Button");
+      const letter = document.getElementById("letter5Content");
+
+      if (letter.classList.contains("visible")) return;
+
+      envelope.classList.add("is-open");
+      button.style.display = "none";
+
+      setTimeout(() => {
+        letter.classList.add("visible");
+      }, 1100);
+    }
+  </script>
+
+</section>
+
+
+
+<!-- PANTALLA 6: FINAL -->
+<section class="screen" id="screen6">
+
+  <style>
+    .birthday6 {
+      max-width: 440px;
+      margin: 25px auto;
+      text-align: center;
+    }
+
+    .cake6 {
+      position: relative;
+      width: 270px;
+      height: 245px;
+      margin: 30px auto 15px;
+    }
+
+    .cake6-base {
+      position: absolute;
+      bottom: 12px;
+      left: 10px;
+      width: 250px;
+      height: 65px;
+      background: #d88b9d;
+      border-radius: 12px 12px 22px 22px;
+      box-shadow: inset 0 -9px rgba(120, 55, 80, 0.13);
+    }
+
+    .cake6-middle {
+      position: absolute;
+      bottom: 77px;
+      left: 35px;
+      width: 200px;
+      height: 57px;
+      background: #f2c5cf;
+      border-radius: 12px 12px 8px 8px;
+      box-shadow: inset 0 -7px rgba(150, 75, 95, 0.10);
+    }
+
+    .cake6-top {
+      position: absolute;
+      bottom: 134px;
+      left: 62px;
+      width: 146px;
+      height: 48px;
+      background: #ffe0b9;
+      border-radius: 12px 12px 8px 8px;
+      box-shadow: inset 0 -6px rgba(160, 105, 65, 0.10);
+    }
+
+    .cake6-cream {
+      position: absolute;
+      bottom: 167px;
+      left: 62px;
+      width: 146px;
+      height: 17px;
+      background: #fff3df;
+      border-radius: 50%;
+    }
+
+    .cake6-candle {
+  position: absolute;
+  bottom: 180px;
+  width: 30px;
+  height: 48px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.cake6-candle.number2 {
+  left: 110px;
+}
+
+.cake6-candle.number4 {
+  left: 150px;
+}
+
+.cake6-number {
+  font-family: Arial, sans-serif;
+  font-size: 43px;
+  font-weight: 900;
+  line-height: 1;
+  color: #f7d6a5;
+  text-shadow: 1px 2px 2px rgba(100, 50, 30, 0.2);
+}
+
+.cake6-flame {
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  margin-left: 4px;
+  transform: translateX(-50%);
+  width: 12px;
+  height: 17px;
+  background: radial-gradient(
+    ellipse at 50% 70%,
+    #fff7b0 0%,
+    #ffbd45 55%,
+    #ff7438 100%
+  );
+  border-radius: 50% 50% 50% 50%;
+  animation: flame6 0.8s infinite alternate;
+}
+
+  
+
+    .cake6-flame {
+      position: absolute;
+      width: 13px;
+      height: 20px;
+      left: -2px;
+      top: -21px;
+      background: #ffb83e;
+      border-radius: 50% 50% 45% 45%;
+      box-shadow: 0 0 13px #ffb83e;
+      transform-origin: bottom center;
+      animation: flame6 0.8s infinite alternate;
+    }
+
+    .cake6-flame::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 10px;
+      background: #fff5b0;
+      border-radius: 50%;
+      top: 6px;
+      left: 4px;
+    }
+
+    @keyframes flame6 {
+      from { transform: rotate(-5deg) scale(0.95); }
+      to { transform: rotate(5deg) scale(1.08); }
+    }
+
+    .cake6-sprinkle {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fff1d9;
+    }
+
+    .cake6-sprinkle.one {
+      bottom: 35px;
+      left: 70px;
+    }
+
+    .cake6-sprinkle.two {
+      bottom: 35px;
+      left: 140px;
+    }
+
+    .cake6-sprinkle.three {
+      bottom: 35px;
+      left: 205px;
+    }
+
+    .cake6-sprinkle.four {
+      bottom: 96px;
+      left: 90px;
+      background: #c47d98;
+    }
+
+    .cake6-sprinkle.five {
+      bottom: 96px;
+      left: 175px;
+      background: #c47d98;
+    }
+
+    .cake6-button {
+      border: none;
+      border-radius: 30px;
+      padding: 13px 25px;
+      margin: 12px auto;
+      background: #c47d98;
+      color: white;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.13);
+    }
+
+    .cake6-button:active {
+      transform: scale(0.96);
+    }
+
+    .cake6-button:disabled {
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    .cake6-message {
+      display: none;
+      margin: 12px auto;
+      color: #c47d98;
+      font-weight: 600;
+      animation: cakeMessage6 1s ease forwards;
+    }
+
+    .cake6-message.show {
+      display: block;
+    }
+
+    .cake6.blown .cake6-flame {
+      animation: none;
+      opacity: 0;
+      transform: scale(0);
+      transition: 0.35s ease;
+    }
+
+    .confetti6 {
+      position: fixed;
+      top: -15px;
+      width: 9px;
+      height: 13px;
+      z-index: 9999;
+      pointer-events: none;
+      animation: confettiFall6 2.8s ease-in forwards;
+    }
+
+    @keyframes confettiFall6 {
+      to {
+        transform: translateY(105vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    @keyframes cakeMessage6 {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .birthday6-divider {
+      width: 65px;
+      height: 2px;
+      margin: 24px auto;
+      background: #d9a5b2;
+      border-radius: 5px;
+    }
+  </style>
+
+  <div class="eyebrow">Y para terminar...</div>
+  <h2>¡Feliz cumpleaños! 🎂</h2>
+
+  <div class="birthday6">
+
+    <p>
+      Llegó el momento de pedir tus deseos...
+    </p>
+
+    <!-- TORTA INTERACTIVA -->
+    <div class="cake6" id="cake6">
+
+      <div class="cake6-base"></div>
+      <div class="cake6-middle"></div>
+      <div class="cake6-top"></div>
+      <div class="cake6-cream"></div>
+
+      <div class="cake6-candle number2">
+  <span class="cake6-number">2</span>
+  <div class="cake6-flame"></div>
+</div>
+
+<div class="cake6-candle number4">
+  <span class="cake6-number">4</span>
+  <div class="cake6-flame"></div>
+</div>
+
+      <div class="cake6-sprinkle one"></div>
+      <div class="cake6-sprinkle two"></div>
+      <div class="cake6-sprinkle three"></div>
+      <div class="cake6-sprinkle four"></div>
+      <div class="cake6-sprinkle five"></div>
+
+    </div>
+
+    <p>
+      Cerrá los ojos, pedí tres deseos
+      y soplá las velitas. ✨
+    </p>
+
+    <button
+      class="cake6-button"
+      id="cake6Button"
+      onclick="blowCandles6()">
+      Soplar las velitas ♡
+    </button>
+
+    <div class="cake6-message" id="cake6Message">
+      ¡Que todos tus deseos se hagan realidad! ❤️
+    </div>
+
+    <div class="birthday6-divider"></div>
+
+    <p>
+      Y todavía tengo un último detalle preparado para vos...
+    </p>
+
+    <button onclick="toggleLetter()">
+      Abrir mi última carta 💌
+    </button>
+
+    <div class="letter" id="letter">
+      <h3>Para vos, con mucho cariño ♡</h3>
+      <br>
+
+      <p>
+        Espero que tengas un cumpleaños hermoso,
+        que disfrutes muchísimo tu día y que
+        puedas compartir momentos muy lindos
+        junto a tu familia.
+      </p>
+
+      <p>
+        Te deseo muchísima felicidad, que nunca
+        te falten motivos para sonreír y que
+        este nuevo año de vida venga lleno
+        de cosas lindas para vos.
+      </p>
+
+      <p>
+        Disfrutá mucho tus 24. Te lo merecés. ❤️
+      </p>
+
+      <p>Con mucho cariño. ♡</p>
+    </div>
+
+  </div>
+
+  <script>
+    function blowCandles6() {
+      const cake = document.getElementById("cake6");
+      const button = document.getElementById("cake6Button");
+      const message = document.getElementById("cake6Message");
+
+      if (cake.classList.contains("blown")) return;
+
+      cake.classList.add("blown");
+      button.disabled = true;
+      button.textContent = "¡Deseos pedidos! ❤️";
+      message.classList.add("show");
+
+      const colors = ["#e9a0b5", "#f6d38d", "#b8a2df", "#ffffff"];
+
+      for (let i = 0; i < 45; i++) {
+        const confetti = document.createElement("div");
+
+        confetti.className = "confetti6";
+        confetti.style.left = Math.random() * 100 + "vw";
+        confetti.style.background =
+          colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.animationDelay =
+          Math.random() * 0.8 + "s";
+
+        document.body.appendChild(confetti);
+
+        setTimeout(() => {
+          confetti.remove();
+        }, 3500);
+      }
+    }
+  </script>
+
+</section>
+
+
+<!-- NAVEGACION -->
+<footer class="navigation">
+  <div class="progress" id="dots">
+    <span class="dot active"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+    <span class="dot"></span>
+  </div>
+
+  <div class="progress-label" id="progressLabel">
+    Pantalla 1 de 6
+  </div>
+
+  <div class="nav-buttons">
+    <button id="prevButton" onclick="changeScreen(-1)" disabled>
+      ← Anterior
+    </button>
+    <button id="nextButton" onclick="changeScreen(1)">
+      Continuar →
+    </button>
+  </div>
+</footer>
+
+<script>
+  let currentScreen = 1;
+  const totalScreens = 6;
+
+  function changeScreen(direction) {
+    const nextScreen = currentScreen + direction;
+
+    if (nextScreen < 1 || nextScreen > totalScreens) {
+      return;
+    }
+
+    document.getElementById("screen" + currentScreen)
+      .classList.remove("active");
+
+    currentScreen = nextScreen;
+
+    document.getElementById("screen" + currentScreen)
+      .classList.add("active");
+
+    updateNavigation();
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+  }
+
+  function updateNavigation() {
+    document.getElementById("prevButton").disabled =
+      currentScreen === 1;
+
+    document.getElementById("nextButton").disabled =
+      currentScreen === totalScreens;
+
+    document.getElementById("progressLabel").textContent =
+      "Pantalla " + currentScreen + " de " + totalScreens;
+
+    document.querySelectorAll(".dot").forEach((dot, index) => {
+      dot.classList.toggle(
+        "active",
+        index + 1 === currentScreen
+      );
+    });
+  }
+
+  function toggleLetter() {
+    document.getElementById("letter").classList.toggle("open");
+  }
+</script>
+
+</body>
+</html>
